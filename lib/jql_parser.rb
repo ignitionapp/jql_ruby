@@ -7,6 +7,7 @@ require_relative "jql_parser/lexer"
 require_relative "jql_parser/ast"
 require_relative "jql_parser/parser"
 require_relative "jql_parser/result"
+require_relative "jql_parser/adapters"
 
 module JqlParser
   def self.parse(input)

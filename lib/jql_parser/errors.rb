@@ -18,4 +18,9 @@ module JqlParser
   end
 
   class LexerError < ParseError; end
+
+  class AdapterError < Error; end
+  class UnknownFieldError < AdapterError; end
+  class UnknownFunctionError < AdapterError; end
+  class UnsupportedOperatorError < AdapterError; end
 end
