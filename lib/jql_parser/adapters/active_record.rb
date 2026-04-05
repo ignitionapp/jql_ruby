@@ -38,9 +38,9 @@ module JqlParser
         when :gteq
           column.gteq(value)
         when :like
-          column.matches("%#{value}%")
+          column.matches("%#{sanitize_like(value)}%", "\\", true)
         when :not_like
-          column.does_not_match("%#{value}%")
+          column.does_not_match("%#{sanitize_like(value)}%", "\\", true)
         when :in
           column.in(value)
         when :not_in
@@ -65,6 +65,10 @@ module JqlParser
 
       def arel_column(field_def)
         model.arel_table[field_def.column]
+      end
+
+      def sanitize_like(value)
+        value.to_s.gsub("\\", "\\\\\\\\").gsub("%", "\\%").gsub("_", "\\_")
       end
     end
   end

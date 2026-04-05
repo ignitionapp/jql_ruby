@@ -83,9 +83,14 @@ module JqlParser
         field_def = config.resolve_field(field_name)
         operator = node.operator.value
         value = resolve_operand(node.operand, context)
+        predicates = resolve_predicates(node.predicates, context)
 
         if field_def.custom?
-          field_def.resolver.call(scope, operator, value)
+          if field_def.resolver.arity == 4 || field_def.resolver.arity < 0
+            field_def.resolver.call(scope, operator, value, predicates)
+          else
+            field_def.resolver.call(scope, operator, value)
+          end
         else
           validate_operator!(operator)
           apply_terminal(scope, field_def, operator, value)
@@ -127,6 +132,12 @@ module JqlParser
           operand.values.map { |v| resolve_operand(v, context) }
         else
           raise AdapterError, "unexpected operand type: #{operand.class}"
+        end
+      end
+
+      def resolve_predicates(predicates, context)
+        predicates.map do |pred|
+          { operator: pred.operator, operand: resolve_operand(pred.operand, context) }
         end
       end
 

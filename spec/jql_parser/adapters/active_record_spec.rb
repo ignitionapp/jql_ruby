@@ -107,6 +107,24 @@ RSpec.describe JqlParser::Adapters::ActiveRecord do
       expect(scope.count).to eq(1)
       expect(scope.first.summary).to eq("Add new feature")
     end
+
+    it "escapes SQL LIKE wildcards in user input" do
+      Issue.create!(summary: "100% complete", project_key: "D")
+      Issue.create!(summary: "100 percent", project_key: "E")
+
+      scope = apply_jql('summary ~ "100%"')
+      expect(scope.count).to eq(1)
+      expect(scope.first.summary).to eq("100% complete")
+    end
+
+    it "escapes underscore wildcards in user input" do
+      Issue.create!(summary: "test_case", project_key: "F")
+      Issue.create!(summary: "testXcase", project_key: "G")
+
+      scope = apply_jql('summary ~ "test_case"')
+      expect(scope.count).to eq(1)
+      expect(scope.first.summary).to eq("test_case")
+    end
   end
 
   describe "IN operator" do
@@ -233,6 +251,37 @@ RSpec.describe JqlParser::Adapters::ActiveRecord do
       scope = apply_jql("priority = High", adapter: adapter)
       expect(scope.count).to eq(1)
       expect(scope.first.priority).to eq("High")
+    end
+
+    it "passes predicates to 4-arity custom resolvers" do
+      Issue.create!(project_key: "A", status: "Open")
+      received_predicates = nil
+
+      adapter = described_class.new(Issue) do |config|
+        config.field "status" do |scope, operator, value, predicates|
+          received_predicates = predicates
+          scope.where(status: value)
+        end
+      end
+
+      apply_jql('status WAS "Open" BY jsmith AFTER "2020/01/01"', adapter: adapter)
+      expect(received_predicates).to eq([
+        { operator: :by, operand: "jsmith" },
+        { operator: :after, operand: "2020/01/01" },
+      ])
+    end
+
+    it "works with 3-arity custom resolvers that do not accept predicates" do
+      Issue.create!(project_key: "A", status: "Open")
+
+      adapter = described_class.new(Issue) do |config|
+        config.field "status" do |scope, _operator, value|
+          scope.where(status: value)
+        end
+      end
+
+      scope = apply_jql("status = Open", adapter: adapter)
+      expect(scope.count).to eq(1)
     end
   end
 
