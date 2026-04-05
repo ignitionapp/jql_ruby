@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-RSpec.describe JqlParser::Parser do
+RSpec.describe JqlRuby::Parser do
   def parse(input)
-    tokens = JqlParser::Lexer.new(input).tokenize
+    tokens = JqlRuby::Lexer.new(input).tokenize
     parser = described_class.new(tokens)
     query = parser.parse
     [query, parser.errors]
@@ -17,7 +17,7 @@ RSpec.describe JqlParser::Parser do
   describe "empty query" do
     it "parses empty input" do
       query = parse!("")
-      expect(query).to be_a(JqlParser::Ast::Query)
+      expect(query).to be_a(JqlRuby::Ast::Query)
       expect(query.where_clause).to be_nil
       expect(query.order_by).to be_nil
     end
@@ -27,7 +27,7 @@ RSpec.describe JqlParser::Parser do
     it "parses field = value" do
       query = parse!("project = TEST")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::TerminalClause)
+      expect(clause).to be_a(JqlRuby::Ast::TerminalClause)
       expect(clause.field.name).to eq("project")
       expect(clause.operator.value).to eq(:eq)
       expect(clause.operand.value).to eq("TEST")
@@ -43,14 +43,14 @@ RSpec.describe JqlParser::Parser do
     it "parses field = EMPTY" do
       query = parse!("assignee = EMPTY")
       clause = query.where_clause
-      expect(clause.operand).to be_a(JqlParser::Ast::KeywordOperand)
+      expect(clause.operand).to be_a(JqlRuby::Ast::KeywordOperand)
       expect(clause.operand.value).to eq(:empty)
     end
 
     it "parses field = function()" do
       query = parse!("assignee = currentUser()")
       clause = query.where_clause
-      expect(clause.operand).to be_a(JqlParser::Ast::FunctionOperand)
+      expect(clause.operand).to be_a(JqlRuby::Ast::FunctionOperand)
       expect(clause.operand.name).to eq("currentUser")
       expect(clause.operand.arguments).to be_empty
     end
@@ -83,7 +83,7 @@ RSpec.describe JqlParser::Parser do
       query = parse!("duedate < now()")
       clause = query.where_clause
       expect(clause.operator.value).to eq(:lt)
-      expect(clause.operand).to be_a(JqlParser::Ast::FunctionOperand)
+      expect(clause.operand).to be_a(JqlRuby::Ast::FunctionOperand)
       expect(clause.operand.name).to eq("now")
     end
   end
@@ -105,7 +105,7 @@ RSpec.describe JqlParser::Parser do
       query = parse!("reporter IN (jsmith, jbrown, jjones)")
       clause = query.where_clause
       expect(clause.operator.value).to eq(:in)
-      expect(clause.operand).to be_a(JqlParser::Ast::ListOperand)
+      expect(clause.operand).to be_a(JqlRuby::Ast::ListOperand)
       expect(clause.operand.values.map(&:value)).to eq(%w[jsmith jbrown jjones])
     end
 
@@ -120,7 +120,7 @@ RSpec.describe JqlParser::Parser do
       query = parse!("project IN projectsLeadByUser()")
       clause = query.where_clause
       expect(clause.operator.value).to eq(:in)
-      expect(clause.operand).to be_a(JqlParser::Ast::FunctionOperand)
+      expect(clause.operand).to be_a(JqlRuby::Ast::FunctionOperand)
     end
   end
 
@@ -173,7 +173,7 @@ RSpec.describe JqlParser::Parser do
       query = parse!('status WAS IN ("Resolved", "In Progress")')
       clause = query.where_clause
       expect(clause.operator.value).to eq(:was_in)
-      expect(clause.operand).to be_a(JqlParser::Ast::ListOperand)
+      expect(clause.operand).to be_a(JqlRuby::Ast::ListOperand)
     end
 
     it "parses WAS NOT IN" do
@@ -208,7 +208,7 @@ RSpec.describe JqlParser::Parser do
       expect(clause.predicates.length).to eq(3)
       expect(clause.predicates[0].operator).to eq(:by)
       expect(clause.predicates[1].operator).to eq(:before)
-      expect(clause.predicates[1].operand).to be_a(JqlParser::Ast::FunctionOperand)
+      expect(clause.predicates[1].operand).to be_a(JqlRuby::Ast::FunctionOperand)
       expect(clause.predicates[2].operator).to eq(:after)
     end
   end
@@ -217,29 +217,29 @@ RSpec.describe JqlParser::Parser do
     it "parses AND" do
       query = parse!("project = A AND status = B")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::AndClause)
+      expect(clause).to be_a(JqlRuby::Ast::AndClause)
       expect(clause.clauses.length).to eq(2)
     end
 
     it "parses OR" do
       query = parse!("reporter = jsmith OR reporter = jbrown")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::OrClause)
+      expect(clause).to be_a(JqlRuby::Ast::OrClause)
       expect(clause.clauses.length).to eq(2)
     end
 
     it "gives AND higher precedence than OR" do
       query = parse!("a = 1 OR b = 2 AND c = 3")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::OrClause)
-      expect(clause.clauses[0]).to be_a(JqlParser::Ast::TerminalClause)
-      expect(clause.clauses[1]).to be_a(JqlParser::Ast::AndClause)
+      expect(clause).to be_a(JqlRuby::Ast::OrClause)
+      expect(clause.clauses[0]).to be_a(JqlRuby::Ast::TerminalClause)
+      expect(clause.clauses[1]).to be_a(JqlRuby::Ast::AndClause)
     end
 
     it "parses chained AND" do
       query = parse!("a = 1 AND b = 2 AND c = 3")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::AndClause)
+      expect(clause).to be_a(JqlRuby::Ast::AndClause)
       expect(clause.clauses.length).to eq(3)
     end
   end
@@ -248,15 +248,15 @@ RSpec.describe JqlParser::Parser do
     it "parses NOT keyword" do
       query = parse!("NOT assignee = jsmith")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::NotClause)
+      expect(clause).to be_a(JqlRuby::Ast::NotClause)
       expect(clause.operator).to eq(:not)
-      expect(clause.clause).to be_a(JqlParser::Ast::TerminalClause)
+      expect(clause.clause).to be_a(JqlRuby::Ast::TerminalClause)
     end
 
     it "parses ! operator" do
       query = parse!("! assignee = jsmith")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::NotClause)
+      expect(clause).to be_a(JqlRuby::Ast::NotClause)
       expect(clause.operator).to eq(:bang)
     end
   end
@@ -265,22 +265,22 @@ RSpec.describe JqlParser::Parser do
     it "parses grouped clauses" do
       query = parse!("(project = A OR project = B) AND status = Open")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::AndClause)
-      expect(clause.clauses[0]).to be_a(JqlParser::Ast::OrClause)
+      expect(clause).to be_a(JqlRuby::Ast::AndClause)
+      expect(clause.clauses[0]).to be_a(JqlRuby::Ast::OrClause)
     end
 
     it "parses nested parentheses" do
       query = parse!("NOT (reporter = jsmith OR reporter = jbrown)")
       clause = query.where_clause
-      expect(clause).to be_a(JqlParser::Ast::NotClause)
-      expect(clause.clause).to be_a(JqlParser::Ast::OrClause)
+      expect(clause).to be_a(JqlRuby::Ast::NotClause)
+      expect(clause.clause).to be_a(JqlRuby::Ast::OrClause)
     end
   end
 
   describe "ORDER BY" do
     it "parses ORDER BY with single field" do
       query = parse!("project = TEST ORDER BY created")
-      expect(query.order_by).to be_a(JqlParser::Ast::OrderBy)
+      expect(query.order_by).to be_a(JqlRuby::Ast::OrderBy)
       expect(query.order_by.fields.length).to eq(1)
       expect(query.order_by.fields[0].field.name).to eq("created")
       expect(query.order_by.fields[0].direction).to be_nil
@@ -310,7 +310,7 @@ RSpec.describe JqlParser::Parser do
     it "parses function with no arguments" do
       query = parse!("assignee = currentUser()")
       operand = query.where_clause.operand
-      expect(operand).to be_a(JqlParser::Ast::FunctionOperand)
+      expect(operand).to be_a(JqlRuby::Ast::FunctionOperand)
       expect(operand.name).to eq("currentUser")
       expect(operand.arguments).to be_empty
     end
@@ -334,7 +334,7 @@ RSpec.describe JqlParser::Parser do
     it "parses cf[number]" do
       query = parse!("cf[10001] = value")
       field = query.where_clause.field
-      expect(field).to be_a(JqlParser::Ast::CustomField)
+      expect(field).to be_a(JqlRuby::Ast::CustomField)
       expect(field.id).to eq(10001)
     end
   end

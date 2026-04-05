@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   module Adapters
     class Base
       attr_reader :model, :config

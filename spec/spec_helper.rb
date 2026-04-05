@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "jql_parser"
+require "jql_ruby"
 
 RSpec.configure do |config|
   config.expect_with :rspec do |expectations|

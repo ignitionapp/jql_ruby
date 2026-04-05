@@ -19,7 +19,7 @@ end
 
 class Issue < ActiveRecord::Base; end
 
-RSpec.describe JqlParser::Adapters::ActiveRecord do
+RSpec.describe JqlRuby::Adapters::ActiveRecord do
   def build_adapter(&block)
     described_class.new(Issue) do |config|
       config.field "project", column: :project_key
@@ -37,7 +37,7 @@ RSpec.describe JqlParser::Adapters::ActiveRecord do
   end
 
   def apply_jql(jql, adapter: build_adapter, context: {})
-    result = JqlParser.parse(jql)
+    result = JqlRuby.parse(jql)
     expect(result).to be_success, -> { "Parse errors: #{result.errors.map(&:message).join(", ")}" }
     adapter.apply(result.query, context: context)
   end
@@ -289,25 +289,25 @@ RSpec.describe JqlParser::Adapters::ActiveRecord do
     it "raises UnknownFieldError for unmapped fields" do
       expect {
         apply_jql("unknown_field = value")
-      }.to raise_error(JqlParser::UnknownFieldError, /unknown_field/)
+      }.to raise_error(JqlRuby::UnknownFieldError, /unknown_field/)
     end
 
     it "raises UnknownFunctionError for unmapped functions" do
       expect {
         apply_jql("status = unknownFunc()")
-      }.to raise_error(JqlParser::UnknownFunctionError, /unknownFunc/)
+      }.to raise_error(JqlRuby::UnknownFunctionError, /unknownFunc/)
     end
 
     it "raises UnsupportedOperatorError for WAS without custom resolver" do
       expect {
         apply_jql('status WAS "Open"')
-      }.to raise_error(JqlParser::UnsupportedOperatorError, /was/)
+      }.to raise_error(JqlRuby::UnsupportedOperatorError, /was/)
     end
 
     it "raises UnsupportedOperatorError for CHANGED without custom resolver" do
       expect {
         apply_jql("status CHANGED")
-      }.to raise_error(JqlParser::UnsupportedOperatorError, /changed/)
+      }.to raise_error(JqlRuby::UnsupportedOperatorError, /changed/)
     end
   end
 end

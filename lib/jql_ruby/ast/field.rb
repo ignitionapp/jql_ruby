@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   module Ast
     class Field < Node
       attr_reader :name, :properties

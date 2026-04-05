@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe JqlParser::Adapters::Configuration do
+RSpec.describe JqlRuby::Adapters::Configuration do
   subject(:config) { described_class.new }
 
   describe "#field" do
@@ -33,7 +33,7 @@ RSpec.describe JqlParser::Adapters::Configuration do
   describe "#resolve_field" do
     it "raises UnknownFieldError for unregistered fields" do
       expect { config.resolve_field("nonexistent") }.to raise_error(
-        JqlParser::UnknownFieldError, /nonexistent/
+        JqlRuby::UnknownFieldError, /nonexistent/
       )
     end
   end
@@ -60,7 +60,7 @@ RSpec.describe JqlParser::Adapters::Configuration do
   describe "#resolve_function" do
     it "raises UnknownFunctionError for unregistered functions" do
       expect { config.resolve_function("nope", {}) }.to raise_error(
-        JqlParser::UnknownFunctionError, /nope/
+        JqlRuby::UnknownFunctionError, /nope/
       )
     end
   end

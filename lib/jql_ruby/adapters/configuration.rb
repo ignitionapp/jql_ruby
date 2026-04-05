@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   module Adapters
     FieldDefinition = Struct.new(:name, :column, :resolver, keyword_init: true) do
       def custom?

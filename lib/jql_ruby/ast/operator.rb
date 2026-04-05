@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   module Ast
     class Operator < Node
       attr_reader :value

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   module Ast
     class Predicate < Node
       attr_reader :operator, :operand

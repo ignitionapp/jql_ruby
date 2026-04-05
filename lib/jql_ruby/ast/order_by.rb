@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   module Ast
     class OrderBy < Node
       attr_reader :fields

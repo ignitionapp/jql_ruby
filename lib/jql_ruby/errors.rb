@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   class Error < StandardError; end
 
   class ParseError < Error

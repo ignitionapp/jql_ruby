@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module JqlParser
+module JqlRuby
   Token = Struct.new(:type, :value, :position, keyword_init: true) do
     def keyword?
       KEYWORD_TYPES.include?(type)

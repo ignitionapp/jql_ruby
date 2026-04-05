@@ -1,4 +1,4 @@
-# JqlParser
+# JqlRuby
 
 A pure-Ruby parser for [Jira Query Language (JQL)](https://support.atlassian.com/jira-software-cloud/docs/use-advanced-search-with-jira-query-language-jql/). Parses JQL strings into an abstract syntax tree and optionally converts them into ORM queries via an adapter pattern.
 
@@ -9,30 +9,30 @@ The grammar is modeled after Atlassian's [@atlaskit/jql-parser](https://www.npmj
 Add to your Gemfile:
 
 ```ruby
-gem "jql_parser"
+gem "jql_ruby"
 ```
 
 Or install directly:
 
 ```
-gem install jql_parser
+gem install jql_ruby
 ```
 
 ## Quick Start
 
 ```ruby
-result = JqlParser.parse('project = MYPROJ AND status = Open ORDER BY created DESC')
+result = JqlRuby.parse('project = MYPROJ AND status = Open ORDER BY created DESC')
 
 result.success? # => true
-result.query    # => JqlParser::Ast::Query
+result.query    # => JqlRuby::Ast::Query
 
-result.query.where_clause # => JqlParser::Ast::AndClause
-result.query.order_by     # => JqlParser::Ast::OrderBy
+result.query.where_clause # => JqlRuby::Ast::AndClause
+result.query.order_by     # => JqlRuby::Ast::OrderBy
 ```
 
 ## Supported Grammar
 
-JqlParser supports the full JQL specification:
+JqlRuby supports the full JQL specification:
 
 | Category | Syntax |
 |---|---|
@@ -74,7 +74,7 @@ Query
 ### Working with the AST
 
 ```ruby
-result = JqlParser.parse('priority = High AND duedate < now()')
+result = JqlRuby.parse('priority = High AND duedate < now()')
 clause = result.query.where_clause # => AndClause
 
 clause.clauses[0].field.name       # => "priority"
@@ -93,7 +93,7 @@ The gem includes an adapter that converts parsed JQL into ActiveRecord scopes.
 ### Setup
 
 ```ruby
-adapter = JqlParser::Adapters::ActiveRecord.new(Issue) do |config|
+adapter = JqlRuby::Adapters::ActiveRecord.new(Issue) do |config|
   # simple column mapping (field name defaults to column name)
   config.field "status"
   config.field "project", column: :project_key
@@ -111,7 +111,7 @@ adapter = JqlParser::Adapters::ActiveRecord.new(Issue) do |config|
     when :is_not
       scope.where.not(assignee_id: nil)
     else
-      raise JqlParser::UnsupportedOperatorError, "assignee does not support #{operator}"
+      raise JqlRuby::UnsupportedOperatorError, "assignee does not support #{operator}"
     end
   end
 
@@ -129,7 +129,7 @@ end
 ### Querying
 
 ```ruby
-result = JqlParser.parse('project = FOO AND status IN (Open, "In Progress") ORDER BY created DESC')
+result = JqlRuby.parse('project = FOO AND status IN (Open, "In Progress") ORDER BY created DESC')
 scope  = adapter.apply(result.query, context: { current_user: current_user })
 # => Issue.where(project_key: "FOO").where(status: ["Open", "In Progress"]).order(created_at: :desc)
 ```
@@ -152,10 +152,10 @@ scope  = adapter.apply(result.query, context: { current_user: current_user })
 
 ## Building Custom Adapters
 
-The adapter pattern is designed for extension. Subclass `JqlParser::Adapters::Base` and implement six hooks:
+The adapter pattern is designed for extension. Subclass `JqlRuby::Adapters::Base` and implement six hooks:
 
 ```ruby
-class MySequelAdapter < JqlParser::Adapters::Base
+class MySequelAdapter < JqlRuby::Adapters::Base
   protected
 
   def build_scope(model)
@@ -190,9 +190,9 @@ The base class handles AST traversal, field/function resolution, and operand ext
 ## Error Handling
 
 ```ruby
-result = JqlParser.parse("invalid = = query")
+result = JqlRuby.parse("invalid = = query")
 result.success?      # => false
-result.errors        # => [#<JqlParser::ParseError ...>]
+result.errors        # => [#<JqlRuby::ParseError ...>]
 result.errors.first.message  # => "expected value at position 10"
 result.errors.first.position # => 10
 ```
@@ -201,24 +201,24 @@ result.errors.first.position # => 10
 
 | Class | Raised when |
 |---|---|
-| `JqlParser::ParseError` | JQL syntax is invalid |
-| `JqlParser::LexerError` | Tokenization fails (e.g. unterminated string) |
-| `JqlParser::UnknownFieldError` | Adapter encounters an unmapped field |
-| `JqlParser::UnknownFunctionError` | Adapter encounters an unmapped function |
-| `JqlParser::UnsupportedOperatorError` | Adapter encounters an operator it can't handle |
+| `JqlRuby::ParseError` | JQL syntax is invalid |
+| `JqlRuby::LexerError` | Tokenization fails (e.g. unterminated string) |
+| `JqlRuby::UnknownFieldError` | Adapter encounters an unmapped field |
+| `JqlRuby::UnknownFunctionError` | Adapter encounters an unmapped function |
+| `JqlRuby::UnsupportedOperatorError` | Adapter encounters an operator it can't handle |
 
 ## Development
 
 ```
-git clone https://github.com/ignitionapp/jql_parser.git
-cd jql_parser
+git clone https://github.com/ignitionapp/jql_ruby.git
+cd jql_ruby
 bundle install
 bundle exec rake spec
 ```
 
 ## Contributing
 
-Bug reports and pull requests are welcome on [GitHub](https://github.com/ignitionapp/jql_parser).
+Bug reports and pull requests are welcome on [GitHub](https://github.com/ignitionapp/jql_ruby).
 
 1. Fork the repo
 2. Create your feature branch (`git checkout -b my-feature`)

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe JqlParser::Lexer do
+RSpec.describe JqlRuby::Lexer do
   def tokenize(input)
     described_class.new(input).tokenize
   end
@@ -111,7 +111,7 @@ RSpec.describe JqlParser::Lexer do
     end
 
     it "raises on unterminated strings" do
-      expect { tokenize('"unterminated') }.to raise_error(JqlParser::LexerError, /unterminated/)
+      expect { tokenize('"unterminated') }.to raise_error(JqlRuby::LexerError, /unterminated/)
     end
 
     it "preserves original value for unquoted strings that look like keywords elsewhere" do
