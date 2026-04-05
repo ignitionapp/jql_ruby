@@ -210,7 +210,7 @@ result.errors.first.position # => 10
 ## Development
 
 ```
-git clone https://github.com/ben/jql_parser.git
+git clone https://github.com/ignitionapp/jql_parser.git
 cd jql_parser
 bundle install
 bundle exec rake spec
@@ -218,7 +218,7 @@ bundle exec rake spec
 
 ## Contributing
 
-Bug reports and pull requests are welcome on [GitHub](https://github.com/ben/jql_parser).
+Bug reports and pull requests are welcome on [GitHub](https://github.com/ignitionapp/jql_parser).
 
 1. Fork the repo
 2. Create your feature branch (`git checkout -b my-feature`)
